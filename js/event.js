@@ -1,4 +1,16 @@
-import { setNewTodoToLocal, removeChild, renderTodos, todos, fil, changeSelectColor, deleteTodo } from "./functions.js";
+import {
+    setNewTodoToLocal,
+    removeChild,
+    renderTodos,
+    todos,
+    fil,
+    changeSelectColor,
+    deleteTodo,
+    displayEdits,
+    editModalDisplay,
+    updateTodo,
+    closeEdit,
+} from "./functions.js";
 import {
     addnewTodoBtn,
     addCardBtn,
@@ -32,3 +44,7 @@ filter.addEventListener("change", (e) => {
 });
 todoBox.addEventListener("change", changeSelectColor);
 todoBox.addEventListener("click", deleteTodo);
+todoBox.addEventListener("click", displayEdits);
+todoBox.addEventListener("click", editModalDisplay);
+todoBox.addEventListener("click", updateTodo);
+todoBox.addEventListener("click", closeEdit);
