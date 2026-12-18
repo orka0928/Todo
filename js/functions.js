@@ -4,18 +4,29 @@ const getLocalStorage = (key) => JSON.parse(localStorage.getItem(key)) || [];
 const setLocalStorage = () => localStorage.setItem("todo", JSON.stringify(todos));
 export const todos = getLocalStorage("todo");
 const createHtml = function ({ id, main, sub, start, deadline, status }) {
-    const todoHtml = `<div class="todo-card card--layout" data-id="${id}" data-status="${status}">
-    <select class="todo-card__select">
-    <option value="yet">未着手</option>
-    <option value="in-progress">進行中</option>
-    <option value="done">完了</option>
-    </select>
-    <h3>${main}</h3>
-    <h5>${sub}</h5>
-    <p>開始:${start}</p>
-    <p>期限:${deadline}</p>
-    <button type="button" class="todo--delete">&times;</button>
-    </div>`;
+    const todoHtml =
+        // prettier-ignore
+        `<div class="todo-card card--layout" data-id="${id}" data-status="${status}">
+            <select class="todo-card__select">
+                <option value="yet">未着手</option>
+                <option value="in-progress">進行中</option>
+                <option value="done">完了</option>
+            </select>
+            <div class="todos">
+                <h3 class="todos-main">${main}</h3>
+                <h5 class="todos-sub">${sub}</h5>
+                <p class="todos-start">開始:${start}</p>
+                <p class="todos-deadline">期限:${deadline}</p>   
+            </div>
+            <div class="todo-card__actions">
+                <button type="button" class="todo-actionBtn">・・・</button>
+                <div class="todo-edits hidden">
+                    <button type="button" class="todo-edits__close">閉じる</button>
+                    <button type="button" class="todo-edits__delete">削除</button>
+                    <button type="button" class="todo-edits__edit">編集</button>
+                </div>
+        </div>
+        </div>`;
     return todoHtml;
 };
 ////////////
@@ -82,8 +93,8 @@ const createNewTodo = function () {
     const newStart = document.querySelector(".input--start").value;
     const newDeadline = document.querySelector(".input--deadline").value;
 
-    if (!newMain || !newSub || !newStart || !newDeadline) {
-        modalAlertDisplay("すべて入力してください");
+    if (!newMain) {
+        modalAlertDisplay("Mainは必ず入力してください");
         return;
     } else {
         const newObj = {
@@ -120,7 +131,7 @@ export const setNewTodoToLocal = function () {
     valueClear();
 };
 export const deleteTodo = function (e) {
-    if (e.target.classList.contains("todo--delete")) {
+    if (e.target.classList.contains("todo-edits__delete")) {
         const index = search(e.target.closest(".todo-card").dataset.id);
         todos.splice(index, 1);
         saveAndRenderTodos(todos);
@@ -132,4 +143,81 @@ export const fil = function (value) {
 export const removeChild = function () {
     const cards = document.querySelectorAll(".todo-card");
     cards.forEach((card) => todoBox.removeChild(card));
+};
+
+export const displayEdits = function (e) {
+    if (
+        e.target.classList.contains("todo-actionBtn") ||
+        e.target.classList.contains("todo-edits__close")
+    ) {
+        const card = e.target.closest(".todo-card");
+        const actionBtn = card.querySelector(".todo-actionBtn");
+        const edits = card.querySelector(".todo-edits");
+        // if (!actionBtn.classList.contains("hidden")) {
+        //     actionBtn.classList.add("hidden");
+        // } else {
+        //     actionBtn.classList.remove("hidden");
+        // }
+        actionBtn.classList.toggle("hidden");
+        edits.classList.toggle("hidden");
+    }
+};
+
+export const editModalDisplay = function (e) {
+    if (e.target.classList.contains("todo-edits__edit")) {
+        const card = e.target.closest(".todo-card");
+        const id = card.dataset.id;
+        const main = card.querySelector(".todos-main");
+        const sub = card.querySelector(".todos-sub");
+        const start = card.querySelector(".todos-start");
+        const deadline = card.querySelector(".todos-deadline");
+        const editModal =
+            //prettier ignore
+            //後でcloseボタンのクラス整理
+            `
+        <div class="edit-modal" data-todoid="${id}">
+            <button type="button" class="todo-modal--close edit-close">&times;</button>
+            <div class="input">
+                <input type="text" class="input--main edit-modal--main" value=${main.textContent}>
+                <input type="text" class="input--sub edit-modal--sub" value=${sub.textContent}>
+                <input type="date" class="input--start edit-modal--start" value=${start.textContent}>
+                <input type="date" class="input--deadline edit-modal--deadline" value=${deadline.textContent}>
+            </div>
+            <button type="button" class="edit-modal__update">更新</button>
+        </div>
+       `;
+        todoBox.insertAdjacentHTML("afterbegin", editModal);
+    }
+};
+export const updateTodo = function (e) {
+    if (e.target.classList.contains("edit-modal__update")) {
+        const modal = e.target.closest(".edit-modal");
+        const id = modal.dataset.todoid;
+        let main = modal.querySelector(".edit-modal--main").value;
+        let sub = modal.querySelector(".edit-modal--sub").value;
+        let start = modal.querySelector(".edit-modal--start").value;
+        let deadline = modal.querySelector(".edit-modal--deadline").value;
+        let updateTodoObj = {
+            id: id,
+            main: main,
+            sub: sub,
+            start: start,
+            deadline: deadline,
+        };
+
+        for (let i = 0; i < todos.length; i++) {
+            if (todos[i].id == id) {
+                todos[i] = updateTodoObj;
+                break;
+            }
+        }
+        modal.remove();
+        saveAndRenderTodos(todos);
+    }
+};
+export const closeEdit = function (e) {
+    if (e.target.classList.contains("edit-close")) {
+        const modal = e.target.closest(".edit-modal");
+        modal.remove();
+    }
 };
