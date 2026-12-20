@@ -1,4 +1,4 @@
-@import url("__animation.css");
+@import url("./__animation.css");
 *,
 *::after,
 *::before {
@@ -42,7 +42,8 @@ main {
     right: 5%;
 }
 
-.todo-modal {
+.todo-modal,
+.edit-modal {
     display: grid;
     grid-template-columns: 100%;
     grid-template-rows: max-content 1fr max-content;
@@ -151,8 +152,10 @@ main {
     font-size: 2rem;
 }
 .add-card__btn {
+    margin-top: 1rem;
     background: none;
     border: none;
+    cursor: pointer;
 }
 .add-card__icon {
     fill: #b197fc;
@@ -174,15 +177,40 @@ main {
 .card--layout {
     display: flex;
     flex-direction: column;
+    max-width: 26rem;
+    max-height: 26rem;
     min-width: 26rem;
     min-height: 26rem;
-    padding: 4rem 2rem;
+    padding: 1rem;
     border: 1px solid #f3f3f3;
     border-radius: 2rem;
     box-shadow: 0px 2px 0 3px rgba(0, 0, 0, 0.11);
-    line-height: 2;
-    cursor: pointer;
 }
 .hidden {
     display: none;
+}
+.todo-card.card--layout {
+    gap: 1rem;
+}
+
+.todo-card__select {
+    align-self: flex-end;
+}
+.todos {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-height: 160px;
+}
+.todo-card__actions {
+    margin-top: auto;
+    align-self: flex-end;
+}
+.todo-actionBtn {
+    background: none;
+    cursor: pointer;
+    border: none;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #845ef7;
 }
