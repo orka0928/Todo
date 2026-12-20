@@ -207,7 +207,7 @@ export const updateTodo = function (e) {
 
         for (let i = 0; i < todos.length; i++) {
             if (todos[i].id == id) {
-                todos[i] = updateTodoObj;
+                todos[i] = Object.assign(todos[i], updateTodoObj);
                 break;
             }
         }
