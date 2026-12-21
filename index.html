@@ -13,6 +13,7 @@
 <body>
     <header class="header">
         <h1 class="header--app-name">Todoアプリ</h1>
+
         <select class="filter">
             <option value="all" selected>全て</option>
             <option value="yet">未着手</option>
@@ -22,6 +23,7 @@
     </header>
 
     <main>
+        <p>進捗&nbsp;:&nbsp;<span id="percent">0%</span></p>
         <div class="todo-modal hidden">
             <button type="button" class="todo-modal--close">&times;</button>
             <div class="input">

@@ -1,4 +1,4 @@
-import { alertModalCls, alertModal, addCard, todoBox } from "./variables.js";
+import { alertModalCls, alertModal, addCard, todoBox, percent } from "./variables.js";
 
 const getLocalStorage = (key) => JSON.parse(localStorage.getItem(key)) || [];
 const setLocalStorage = () => localStorage.setItem("todo", JSON.stringify(todos));
@@ -15,8 +15,8 @@ const createHtml = function ({ id, main, sub, start, deadline, status }) {
             <div class="todos">
                 <h3 class="todos-main">${main}</h3>
                 <h5 class="todos-sub">${sub}</h5>
-                <p class="todos-start">開始:${start}</p>
-                <p class="todos-deadline">期限:${deadline}</p>   
+                <p>開始&nbsp;:&nbsp;<span class="todos-start">${start}</span></p>
+                <p>期限&nbsp;:&nbsp;<span class="todos-deadline">${deadline}</span> </p>  
             </div>
             <div class="todo-card__actions">
                 <button type="button" class="todo-actionBtn">・・・</button>
@@ -67,24 +67,40 @@ const render = function (obj) {
     const html = createHtml(obj);
     addCard.insertAdjacentHTML("afterend", html);
 };
+const culcPerce = function () {
+    if (todos.length == 0) return;
+    const done = todos.filter((todo) => todo.status == "done");
+    const result = done.length / todos.length;
+    const percentage = new Intl.NumberFormat("ja-JP", {
+        style: "percent",
+        maximumFractionDigits: 1,
+    });
+    percent.textContent = `${percentage.format(result)}`;
+};
+
 export const renderTodos = function (todos) {
     for (const todo of todos) {
         render(todo);
     }
     setBackgoundColor();
     setOptionSelected();
+    culcPerce();
 };
 const search = function (id) {
     return todos.findIndex((obj) => obj.id === id);
 };
+
 export const changeSelectColor = function (e) {
     if (e.target.classList.contains("todo-card__select")) {
-        changeBackroundColor(e.target.value, e.target.parentElement);
+        const card = e.target.closest(".todo-card");
+        changeBackroundColor(e.target.value, card);
+        card.dataset.status = e.target.value;
+        const id = card.dataset.id;
+        const result = search(id);
+        todos[result].status = e.target.value;
+        setLocalStorage();
+        culcPerce();
     }
-    const id = e.target.parentElement.dataset.id;
-    const result = search(id);
-    todos[result].status = e.target.value;
-    setLocalStorage();
 };
 const createNewTodo = function () {
     const id = crypto.randomUUID();
@@ -198,7 +214,6 @@ export const updateTodo = function (e) {
         let start = modal.querySelector(".edit-modal--start").value;
         let deadline = modal.querySelector(".edit-modal--deadline").value;
         let updateTodoObj = {
-            id: id,
             main: main,
             sub: sub,
             start: start,
@@ -208,6 +223,15 @@ export const updateTodo = function (e) {
         for (let i = 0; i < todos.length; i++) {
             if (todos[i].id == id) {
                 todos[i] = Object.assign(todos[i], updateTodoObj);
+                // 別の書き方
+                // todos[i] = {
+                //     ...todos[i],
+                //     main: main,
+                //     sub: sub,
+                //     start: start,
+                //     deadline: deadline,
+                // };
+
                 break;
             }
         }
