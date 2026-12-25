@@ -1,4 +1,4 @@
-import { alertModalCls, alertModal, addCard, todoBox, percent } from "./variables.js";
+import { alertModalCls, alertModal, addCard, todoBox, percent, countTodo } from "./variables.js";
 
 const getLocalStorage = (key) => JSON.parse(localStorage.getItem(key)) || [];
 const setLocalStorage = () => localStorage.setItem("todo", JSON.stringify(todos));
@@ -78,6 +78,12 @@ const culcPerce = function () {
     percent.textContent = `${percentage.format(result)}`;
 };
 
+const displayTodoCount = function () {
+    const todosLength = todos.length;
+    const done = todos.filter((todo) => todo.status == "done");
+    countTodo.textContent = `${todosLength}個中 ${done.length}完了`;
+};
+
 export const renderTodos = function (todos) {
     for (const todo of todos) {
         render(todo);
@@ -85,6 +91,7 @@ export const renderTodos = function (todos) {
     setBackgoundColor();
     setOptionSelected();
     culcPerce();
+    displayTodoCount();
 };
 const search = function (id) {
     return todos.findIndex((obj) => obj.id === id);
@@ -100,6 +107,7 @@ export const changeSelectColor = function (e) {
         todos[result].status = e.target.value;
         setLocalStorage();
         culcPerce();
+        displayTodoCount();
     }
 };
 const createNewTodo = function () {

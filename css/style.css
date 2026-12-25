@@ -214,3 +214,6 @@ main {
     font-weight: bold;
     color: #845ef7;
 }
+#percent {
+    margin-right: 2rem;
+}

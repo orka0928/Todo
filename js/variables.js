@@ -9,3 +9,4 @@ export const alertModalCls = document.querySelector(".alert-modal--close");
 export const filter = document.querySelector(".filter");
 export const cards = todoBox.querySelectorAll(".todo-card");
 export const percent = document.querySelector("#percent");
+export const countTodo = document.querySelector("#display-count");
